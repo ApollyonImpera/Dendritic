@@ -75,13 +75,10 @@
 	fstrim.enable = true;          # periodic TRIM for both SSDs
 	printing.enable = true;
 	fwupd.enable = true;
-	};
-
 	scx-loader = {
 	  enable = true;
 	  scheduler = "scx_lavd";
 	};
-
 	pipewire = {
 	  enable = true;
 	  alsa.enable = true;
