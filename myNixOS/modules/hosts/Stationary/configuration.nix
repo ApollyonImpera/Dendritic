@@ -75,7 +75,9 @@
 	fstrim.enable = true;          # periodic TRIM for both SSDs
 	printing.enable = true;
 	fwupd.enable = true;
-	scx = {
+	};
+
+	scx-loader = {
 	  enable = true;
 	  scheduler = "scx_lavd";
 	};
@@ -94,5 +96,5 @@
   };
 
   system.stateVersion = "26.05";  # keep same as your laptop; don't change later
-  };
+ };
 }
