@@ -77,7 +77,8 @@
 	fwupd.enable = true;
 	scx-loader = {
 	  enable = true;
-	  package = pkgs.scx.lavd;
+	  schedsPackages = [ pkgs.scx.rustscheds ];
+	  config.default_sched = "scx_lavd";
 	};
 	pipewire = {
 	  enable = true;
