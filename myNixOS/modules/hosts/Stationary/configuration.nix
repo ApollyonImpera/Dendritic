@@ -41,7 +41,25 @@
     XKB_DEFAULT_LAYOUT = "de";
   };
 
-  users.users."apollyon" = {
+  users.users."apollyon" = let
+    # Temporary backport of nixpkgs#596428 (commit 7bdf9f8): Discord 1.0.170+
+    # only loads its bundled modules when resources/build_info.json sets
+    # disableUpdater + localModulesRoot. The pinned nixpkgs (c555305) does not,
+    # so Discord dies with "Cannot find module 'discord_desktop_core'".
+    # Remove this once the nixpkgs input contains 7bdf9f8 and use plain `discord`.
+    discord-fixed = pkgs.discord.override {
+      unwrappedDiscord = pkgs.discord.passthru.unwrappedDiscord.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.jq ];
+        postInstall = (old.postInstall or "") + ''
+          for app in $out/opt/*/; do
+            jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+              "$app/resources/build_info.json" > build_info.json
+            install -m444 build_info.json "$app/resources/build_info.json"
+          done
+        '';
+      });
+    };
+  in {
     isNormalUser = true;
     description = "apollyon";
     extraGroups = [ "networkmanager" "wheel" "gamemode" ];
@@ -50,7 +68,7 @@
 	wine
 	bottles
 	thunderbird
-	discord
+	discord-fixed
 	heroic
 	lutris
 	keepassxc
@@ -77,7 +95,8 @@
 	fwupd.enable = true;
 	scx-loader = {
 	  enable = true;
-	  scheduler = "scx_lavd";
+	  schedsPackages = [ pkgs.scx.rustscheds ];
+	  config.default_sched = "scx_lavd";
 	};
 	pipewire = {
 	  enable = true;
